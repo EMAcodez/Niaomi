@@ -1,0 +1,17 @@
+{
+  "name": "project-niaomi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Project Niaomi — a daily ledger-style habit tracker",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/assets": "^3.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  }
+}
