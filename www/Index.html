@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FAFAFA" />
+<title>Project Niaomi</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap');
+
+  :root{
+    --ink:#161616; --ink-soft:#707070; --accent:#3D3D3D;
+    --paper:#FAFAFA; --line:#D9D9D9; --stripe:#EDEDED;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--paper); }
+  body{
+    font-family:Georgia, serif;
+    padding-top:max(20px, env(safe-area-inset-top));
+    padding-bottom:max(20px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color:transparent;
+  }
+  .title-font{ font-family:'Special Elite','Courier New',monospace; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .serif{ font-family:'Source Serif 4',Georgia,serif; }
+
+  #app{ max-width:480px; margin:0 auto; padding:0 16px 48px; }
+  .row{ display:flex; align-items:center; }
+  .between{ justify-content:space-between; }
+  .end{ justify-content:flex-end; }
+  .gap2{ gap:8px; } .gap3{ gap:12px; }
+  .header{ margin:8px 0 16px; }
+  .header h1{ font-size:22px; margin:0; color:var(--ink); }
+  .header p{ font-size:12px; margin:4px 0 0; color:var(--ink-soft); }
+  .btn{ font-family:'IBM Plex Mono',monospace; font-size:12px; padding:6px 10px; border:1px solid var(--line); border-radius:2px; background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .btn.dark{ border-color:var(--ink); color:var(--ink); }
+  .btn.link{ border:none; background:none; text-decoration:underline; color:var(--accent); padding:0; font-size:11px; }
+
+  .tabs{ display:flex; gap:4px; background:var(--stripe); padding:4px; border-radius:2px; margin-bottom:20px; }
+  .tab{ flex:1; font-family:'IBM Plex Mono',monospace; font-size:11px; padding:6px 0; border-radius:2px; border:none; background:transparent; color:var(--ink-soft); text-transform:capitalize; cursor:pointer; }
+  .tab.active{ background:var(--ink); color:var(--paper); }
+
+  .panel{ margin-bottom:20px; padding:12px; border:1px solid var(--line); background:var(--stripe); border-radius:2px; }
+  .panel input[type=text]{ font-family:'Source Serif 4',Georgia,serif; font-size:14px; padding:6px 8px; border:1px solid var(--ink-soft); border-radius:2px; background:transparent; color:var(--ink); flex:1; }
+  .type-pick{ display:flex; gap:4px; margin-top:8px; }
+  .type-pick button{ font-family:'IBM Plex Mono',monospace; font-size:10px; padding:5px 8px; border:1px solid var(--ink-soft); border-radius:2px; background:transparent; color:var(--ink-soft); text-transform:capitalize; }
+  .type-pick button.active{ background:var(--ink); color:var(--paper); }
+
+  .ring-wrap{ display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+  .ring-num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--ink); }
+  .insight{ font-family:'Source Serif 4',Georgia,serif; font-size:14px; color:var(--ink); line-height:1.4; margin:0; }
+
+  .stamp{ font-family:'Special Elite',monospace; border:1.5px solid var(--ink); box-shadow:0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); color:var(--ink); text-align:center; padding:8px; border-radius:2px; font-size:12px; letter-spacing:2px; margin-bottom:20px; transform:rotate(-2deg); opacity:.9; }
+
+  .habit-card{ padding:12px; border:1px solid var(--line); border-radius:2px; margin-bottom:8px; }
+  .habit-card.done{ background:var(--stripe); border-color:var(--ink); }
+  .habit-card.risk{ border-width:2px; border-color:var(--ink); }
+  .habit-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .habit-name-wrap{ display:flex; align-items:center; gap:8px; }
+  .idx{ width:16px; height:16px; border:1px solid var(--ink-soft); border-radius:50%; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .habit-name{ font-family:'Source Serif 4',Georgia,serif; font-size:15px; color:var(--ink); background:none; border:none; padding:0; text-align:left; }
+  .streak{ font-family:'IBM Plex Mono',monospace; font-size:12px; }
+  .streak.on{ color:var(--accent); } .streak.off{ color:var(--ink-soft); }
+  .mark-btn{ width:100%; height:40px; border-radius:2px; border:1px solid var(--ink-soft); background:transparent; font-family:'Source Serif 4',Georgia,serif; font-size:14px; color:var(--ink); cursor:pointer; }
+  .mark-btn.done{ border-color:var(--ink); background:#E4E4E4; }
+
+  input[type=time]{ font-family:'IBM Plex Mono',monospace; color:var(--ink); background:transparent; border:1px solid var(--ink-soft); border-radius:2px; padding:6px 8px; font-size:14px; }
+  .time-row{ display:flex; align-items:center; gap:10px; }
+  .delta{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink-soft); margin:4px 0 0; }
+
+  .note-check{ display:flex; align-items:center; gap:8px; margin-bottom:6px; background:none; border:none; padding:0; }
+  .note-box{ width:20px; height:20px; border:1.5px solid var(--ink-soft); border-radius:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .note-box.done{ border-color:var(--ink); background:#E4E4E4; }
+  .note-label{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); }
+  input[type=text].note-text{ width:100%; font-family:'Source Serif 4',Georgia,serif; font-size:14px; padding:4px 0; border:none; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); }
+
+  .reflection{ margin-top:24px; padding-top:16px; border-top:1px solid var(--line); }
+  .reflection h2{ font-size:15px; color:var(--ink); margin:0 0 4px; }
+  .reflection .hint{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink-soft); margin:0 0 12px; }
+  .field label{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); display:block; margin-bottom:4px; }
+  .field textarea{ width:100%; font-family:'Source Serif 4',Georgia,serif; font-size:14px; padding:8px; border:1px solid var(--line); border-radius:2px; background:transparent; color:var(--ink); resize:none; }
+  .field{ margin-bottom:12px; }
+
+  .day-bars{ display:flex; align-items:flex-end; justify-content:space-between; height:48px; padding:0 4px; margin-bottom:6px; }
+  .day-bar-col{ width:12%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .day-bar{ width:10px; border-radius:2px 2px 0 0; }
+  .day-labels{ display:flex; justify-content:space-between; padding:0 4px; margin-bottom:12px; }
+  .day-label-col{ width:12%; display:flex; flex-direction:column; align-items:center; }
+  .day-label-col span{ font-family:'IBM Plex Mono',monospace; font-size:10px; }
+
+  .grid-wrap{ border-top:1px solid var(--ink-soft); }
+  .grid-row{ display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); position:relative; }
+  .grid-row .name-col{ width:30%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grid-row .cells-col{ width:58%; display:flex; align-items:center; justify-content:space-between; }
+  .grid-row .streak-col{ width:12%; text-align:right; }
+  .cell{ width:24px; height:24px; border-radius:2px; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--ink-soft); background:transparent; }
+  .cell.done{ border-color:var(--ink); background:#E4E4E4; }
+  .week-total{ display:flex; justify-content:space-between; padding:8px 0; border-top:2px solid var(--ink); }
+  .stamp-mini{ position:absolute; right:12%; top:50%; margin-top:-9px; font-family:'Special Elite',monospace; border:1.5px solid var(--ink); box-shadow:0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); color:var(--ink); padding:2px 6px; border-radius:2px; font-size:8px; letter-spacing:2px; transform:rotate(-9deg); opacity:.88; }
+
+  .month-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .month-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .month-day-label{ font-family:'IBM Plex Mono',monospace; font-size:9px; text-align:center; color:var(--ink-soft); }
+  .month-cell{ aspect-ratio:1; border-radius:2px; display:flex; align-items:center; justify-content:center; background:none; border:1px solid transparent; }
+  .month-cell span{ font-family:'IBM Plex Mono',monospace; font-size:9px; }
+    .journal-entry{ border:1px solid var(--line); border-radius:2px; padding:12px; margin-bottom:8px; }
+  .journal-entry.open{ border-color:var(--ink); }
+  .journal-head{ width:100%; display:flex; align-items:center; justify-content:space-between; background:none; border:none; padding:0; }
+  .journal-body{ margin-top:12px; display:flex; flex-direction:column; gap:12px; }
+
+  .footer-note{ font-family:'IBM Plex Mono',monospace; font-size:10px; text-align:center; color:var(--ink-soft); margin-top:32px; }
+  .notice{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_HABITS = [
+    { id:"wake", name:"Wake up", type:"time" },
+    { id:"journal", name:"Journal", type:"note" },
+    { id:"clg", name:"Clg", type:"check" },
+    { id:"rest", name:"Rest", type:"check" },
+    { id:"workout", name:"Workout", type:"check" },
+    { id:"project", name:"Project", type:"check" },
+    { id:"sleep", name:"Sleep time", type:"time" }
+  ];
+  var DAY_LABELS = ["Mo","Tu","We","Th","Fr","Sa","Su"];
+  var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var NOTE_FIELDS = [
+    { key:"reasons", label:"Reasons", placeholder:"why today went the way it did…" },
+    { key:"ideas", label:"Ideas", placeholder:"anything worth remembering…" },
+    { key:"reflection", label:"Reflection", placeholder:"how the day felt, overall…" }
+  ];
+
+  // ---- state ----
+  var habits = DEFAULT_HABITS;
+  var entries = {};
+  var weekOffset = 0;
+  var monthCursor = new Date();
+  var tab = "today";
+  var settingsOpen = false;
+  var newHabitName = "";
+  var newHabitType = "check";
+  var editingId = null;
+  var expandedEntry = null;
+  var notice = "";
+
+  // ---- persistence ----
+  function loadState(){
+    try{ var h = localStorage.getItem("ledger_habits"); habits = h ? JSON.parse(h) : DEFAULT_HABITS; }
+    catch(e){ habits = DEFAULT_HABITS; }
+    try{ var e = localStorage.getItem("ledger_entries"); entries = e ? JSON.parse(e) : {}; }
+    catch(e){ entries = {}; }
+  }
+  function saveHabits(){ try{ localStorage.setItem("ledger_habits", JSON.stringify(habits)); }catch(e){ notice="Couldn't save your habit list."; } }
+  function saveEntries(){ try{ localStorage.setItem("ledger_entries", JSON.stringify(entries)); }catch(e){ notice="Couldn't save that."; } }
+
+  // ---- date helpers ----
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function toKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseDateKey(k){ var p=k.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); }
+  function sameDay(a,b){ return toKey(a)===toKey(b); }
+  function startOfWeek(date){ var d=new Date(date); var day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); d.setHours(0,0,0,0); return d; }
+  function addDays(date,n){ var d=new Date(date); d.setDate(d.getDate()+n); return d; }
+  function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+  function todayMid(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+  function nowTimeStr(){ var d=new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+  function parseTimeToMinutes(hhmm){ if(!hhmm) return null; var p=hhmm.split(":").map(Number); if(isNaN(p[0])||isNaN(p[1])) return null; return p[0]*60+p[1]; }
+  function formatTimeLabel(hhmm){ var mins=parseTimeToMinutes(hhmm); if(mins===null) return ""; var h=Math.floor(mins/60), m=mins%60; var ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12; return h+":"+pad(m)+" "+ap; }
+  function isDone(type,val){ if(type==="time") return !!val; if(type==="note") return !!(val && val.done); return !!val; }
+  function esc(s){ var d=document.createElement("div"); d.textContent = s==null? "": s; return d.innerHTML; }
+
+  // ---- derived data ----
+  function currentStreak(h){
+    var cursor = todayMid(); var tk = toKey(cursor);
+    if(!isDone(h.type, entries[tk] && entries[tk][h.id])) cursor = addDays(cursor,-1);
+    var count=0, guard=0;
+    while(guard<3650){
+      var key = toKey(cursor); var val = entries[key] && entries[key][h.id];
+      if(isDone(h.type,val)){ count++; cursor=addDays(cursor,-1); guard++; } else break;
+    }
+    return count;
+  }
+  function dayCompletion(date){
+    if(!habits.length) return 0;
+    var key=toKey(date); var day=entries[key]||{};
+    var done=habits.filter(function(h){ return isDone(h.type, day[h.id]); }).length;
+    return done/habits.length;
+  }
+  function perfectStreak(){
+    if(!habits.length) return 0;
+    var cursor=todayMid();
+    if(dayCompletion(cursor)<1) cursor=addDays(cursor,-1);
+    var count=0, guard=0;
+    while(guard<3650){ if(dayCompletion(cursor)>=1){ count++; cursor=addDays(cursor,-1); guard++; } else break; }
+    return count;
+  }
+  function weekComplete(h,dates){ return dates.every(function(d){ return isDone(h.type, entries[toKey(d)] && entries[toKey(d)][h.id]); }); }
+  function avgTimeMinutes(habitId){
+    var days=[]; for(var i=1;i<=7;i++) days.push(addDays(todayMid(),-i));
+    var sum=0,count=0;
+    days.forEach(function(d){ var val=entries[toKey(d)] && entries[toKey(d)][habitId]; var mins=parseTimeToMinutes(val); if(mins!==null){sum+=mins;count++;} });
+    return count>=3 ? sum/count : null;
+  }
+  function weakestHabit(){
+    var days=[]; for(var i=0;i<7;i++) days.push(addDays(todayMid(),-i));
+    var worst=null, worstPct=1.01;
+    habits.forEach(function(h){
+      var doneCount=0;
+      days.forEach(function(d){ if(isDone(h.type, entries[toKey(d)] && entries[toKey(d)][h.id])) doneCount++; });
+      var pct=doneCount/7;
+      if(pct<worstPct){ worstPct=pct; worst={habit:h,doneCount:doneCount}; }
+    });
+    return worst;
+  }
+
+  // ---- mutations ----
+  function updateEntry(dateKey, habitId, updater){
+    var day = Object.assign({}, entries[dateKey]||{});
+    day[habitId] = updater(day[habitId]);
+    entries = Object.assign({}, entries); entries[dateKey]=day;
+    saveEntries();
+  }
+  function setDayNote(dateKey, field, text){
+    var day = Object.assign({}, entries[dateKey]||{});
+    var notes = Object.assign({reasons:"",ideas:"",reflection:""}, day._notes||{});
+    notes[field]=text; day._notes=notes;
+    entries = Object.assign({}, entries); entries[dateKey]=day;
+    saveEntries();
+  }
+  function toggleGridCell(dateKey,h){
+    if(h.type==="time") updateEntry(dateKey,h.id,function(v){ return v?undefined:nowTimeStr(); });
+    else if(h.type==="note") updateEntry(dateKey,h.id,function(v){ var cur=v||{done:false,text:""}; return Object.assign({},cur,{done:!cur.done}); });
+    else updateEntry(dateKey,h.id,function(v){ return !v; });
+  }
+  function setTimeValue(dateKey,habitId,value){ updateEntry(dateKey,habitId,function(){ return value?value:undefined; }); }
+  function setNoteText(dateKey,habitId,text){ updateEntry(dateKey,habitId,function(v){ var cur=v||{done:false,text:""}; return Object.assign({},cur,{text:text}); }); }
+  function addHabit(){
+    var name=(newHabitName||"").trim(); if(!name) return;
+    var id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,24)+"-"+Date.now().toString(36).slice(-4);
+    habits = habits.concat([{id:id,name:name,type:newHabitType}]);
+    saveHabits(); newHabitName=""; newHabitType="check";
+  }
+  function removeHabit(id){ habits = habits.filter(function(h){ return h.id!==id; }); saveHabits(); }
+  function renameHabit(id,name){
+    var trimmed=(name||"").trim(); if(!trimmed){ editingId=null; return; }
+    habits = habits.map(function(h){ return h.id===id ? Object.assign({},h,{name:trimmed}) : h; });
+    saveHabits(); editingId=null;
+  }
+
+  function jumpToDate(date){
+    var diffDays = Math.round((startOfWeek(date)-startOfWeek(new Date()))/86400000);
+    weekOffset = Math.round(diffDays/7); tab="week"; render();
+  }
+
+  // ---- render ----
+  function render(){
+    var today = new Date();
+    var todayKey = toKey(today);
+    var pStreak = perfectStreak();
+    var todayDone = habits.length ? habits.filter(function(h){ return isDone(h.type,(entries[todayKey]||{})[h.id]); }).length : 0;
+    var todayPct = habits.length ? Math.round(todayDone/habits.length*100) : 0;
+    var dayClosed = habits.length>0 && todayDone===habits.length;
+    var firstIncomplete = habits.find(function(h){ return !isDone(h.type,(entries[todayKey]||{})[h.id]); });
+    var atRisk = habits.filter(function(h){ return !isDone(h.type,(entries[todayKey]||{})[h.id]) && currentStreak(h)>0; })
+                        .sort(function(a,b){ return currentStreak(b)-currentStreak(a); });
+    var rescueTarget = atRisk[0]||null;
+
+    var insight="Log today's habits to open a streak.", actionLabel=null, actionHabitId=null;
+    if(dayClosed){ insight = "Ledger closed for today"+(pStreak>1?(" — "+pStreak+" days unbroken"):"")+"."; }
+    else if(rescueTarget){ insight='Rescue "'+esc(rescueTarget.name)+'" — ×'+currentStreak(rescueTarget)+' streak still open today.'; actionLabel="rescue "+rescueTarget.name; actionHabitId=rescueTarget.id; }
+    else if(pStreak>0){ insight="Unbroken streak: "+pStreak+" day"+(pStreak>1?"s":"")+". Keep it alive today."; actionLabel=firstIncomplete?("next up: "+firstIncomplete.name):null; actionHabitId=firstIncomplete?firstIncomplete.id:null; }
+    else {
+      var w = weakestHabit();
+      if(w && w.doneCount<7 && w.doneCount>0) insight='"'+esc(w.habit.name)+'" is lagging this week — '+w.doneCount+'/7.';
+      else if(w && w.doneCount===0) insight='"'+esc(w.habit.name)+'" hasn\'t been logged this week yet.';
+      actionLabel=firstIncomplete?("next up: "+firstIncomplete.name):null; actionHabitId=firstIncomplete?firstIncomplete.id:null;
+    }
+
+    var html = "";
+    html += '<div class="header row between"><div><h1 class="title-font">Daily Ledger</h1><p class="mono">'+today.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+'</p></div>'
+          + '<button class="btn" data-action="toggle-settings">'+(settingsOpen?"close":"edit")+'</button></div>';
+
+    html += '<div class="tabs">';
+    ["today","week","month","journal"].forEach(function(t){
+      html += '<button class="tab'+(tab===t?" active":"")+'" data-action="set-tab" data-tab="'+t+'">'+t+'</button>';
+    });
+    html += '</div>';
+
+    if(notice) html += '<p class="notice">'+esc(notice)+'</p>';
+
+    if(settingsOpen){
+      html += '<div class="panel">';
+      html += '<p class="mono" style="font-size:11px;color:var(--ink-soft);margin:0 0 8px;">tap a name in Today to rename it, or remove it here</p>';
+      habits.forEach(function(h){
+        html += '<div class="row between" style="padding:4px 0;"><span class="serif" style="font-size:14px;color:var(--ink);">'+esc(h.name)+' <span class="mono" style="font-size:10px;color:var(--ink-soft);">('+h.type+')</span></span>'
+              + '<button class="btn link" data-action="remove-habit" data-habit="'+h.id+'">remove</button></div>';
+      });
+      html += '<div class="row gap2" style="margin-top:10px;"><input type="text" id="new-habit-input" placeholder="add a habit…" value="'+esc(newHabitName)+'" data-field="new-habit-name" />'
+            + '<button class="btn dark" data-action="add-habit">add</button></div>';
+      html += '<div class="type-pick">';
+      ["check","time","note"].forEach(function(ty){ html += '<button class="'+(newHabitType===ty?"active":"")+'" data-action="set-new-habit-type" data-type="'+ty+'">'+ty+'</button>'; });
+      html += '</div></div>';
+    }
+
+    if(tab==="today"){
+      var circumference = 2*Math.PI*27;
+      var offset = circumference*(1-todayPct/100);
+      html += '<div class="ring-wrap">'
+            + '<div style="position:relative;width:64px;height:64px;flex-shrink:0;">'
+            + '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="6"/>'
+            + '<circle cx="32" cy="32" r="27" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+circumference+'" stroke-dashoffset="'+offset+'" transform="rotate(-90 32 32)"/></svg>'
+            + '<div class="ring-num">'+todayDone+'/'+habits.length+'</div></div>'
+            + '<div style="flex:1;"><p class="insight">'+insight+'</p>'
+            + (actionHabitId ? '<button class="btn link" style="margin-top:4px;" data-action="scroll-habit" data-habit="'+actionHabitId+'">'+esc(actionLabel)+'</button>' : '')
+            + '</div></div>';
+
+      if(dayClosed){
+        html += '<div class="stamp">LEDGER CLOSED — '+today.getDate()+' '+MONTH_NAMES[today.getMonth()].slice(0,3).toUpperCase()+'</div>';
+      }
+
+      habits.forEach(function(h, idx){
+        var val = (entries[todayKey]||{})[h.id];
+        var done = isDone(h.type, val);
+        var streak = currentStreak(h);
+        var cardClass = "habit-card"+(done?" done":"")+((rescueTarget && rescueTarget.id===h.id)?" risk":"");
+        html += '<div class="'+cardClass+'" id="card-'+h.id+'">';
+        html += '<div class="habit-head"><div class="habit-name-wrap"><span class="idx">'+(idx+1)+'</span>';
+        if(editingId===h.id){
+          html += '<input type="text" class="habit-name" style="border-bottom:1px solid var(--ink-soft);" data-field="edit-habit-name" data-habit="'+h.id+'" value="'+esc(h.name)+'" />';
+        } else {
+          html += '<button class="habit-name" data-action="start-edit-habit" data-habit="'+h.id+'">'+esc(h.name)+'</button>';
+        }
+        html += '</div><span class="streak '+(streak>0?"on":"off")+'">×'+streak+'</span></div>';
+
+        if(h.type==="check"){
+          html += '<button class="mark-btn'+(done?" done":"")+'" data-action="toggle-check" data-date="'+todayKey+'" data-habit="'+h.id+'">'+(done?"✓ Done":"Mark done")+'</button>';
+        } else if(h.type==="time"){
+          var avg = avgTimeMinutes(h.id);
+          var mins = parseTimeToMinutes(val);
+          var deltaLabel = "";
+          if(avg!==null && mins!==null){
+            var diff = Math.round(mins-avg);
+            deltaLabel = diff!==0 ? (Math.abs(diff)+" min "+(diff>0?"later":"earlier")+" than your week avg") : "right on your week average";
+          }
+          html += '<div class="time-row"><input type="time" data-field="time-value" data-date="'+todayKey+'" data-habit="'+h.id+'" value="'+(val||"")+'" />'
+                + (val ? '<span class="mono" style="font-size:14px;color:var(--ink);">'+formatTimeLabel(val)+'</span>' : '')
+                + (val ? '<button class="btn link" data-action="clear-time" data-date="'+todayKey+'" data-habit="'+h.id+'">clear</button>' : '')
+                + '</div>' + (deltaLabel ? '<p class="delta">'+deltaLabel+'</p>' : '');
+        } else if(h.type==="note"){
+          var nv = val || {done:false,text:""};
+          html += '<button class="note-check" data-action="toggle-note" data-date="'+todayKey+'" data-habit="'+h.id+'">'
+                + '<span class="note-box'+(nv.done?" done":"")+'">'+(nv.done?"✓":"")+'</span>'
+                + '<span class="note-label">'+(nv.done?"logged":"mark logged")+'</span></button>'
+                + '<input type="text" class="note-text" placeholder="optional line…" data-field="note-text" data-date="'+todayKey+'" data-habit="'+h.id+'" value="'+esc(nv.text)+'" />';
+        }
+        html += '</div>';
+      });
+  html += '<div class="reflection"><h2 class="title-font">Reflection</h2>'
+            + '<p class="hint">a sincere minute — written here stays here, and you can revisit it in the Journal tab</p>';
+      var todayNotes = (entries[todayKey] && entries[todayKey]._notes) || {};
+      NOTE_FIELDS.forEach(function(f){
+        html += '<div class="field"><label>'+f.label+'</label><textarea rows="2" placeholder="'+f.placeholder+'" data-field="day-note" data-date="'+todayKey+'" data-key="'+f.key+'">'+esc(todayNotes[f.key]||"")+'</textarea></div>';
+      });
+      html += '</div>';
+    }
+
+    if(tab==="week"){
+      var weekStart = addDays(startOfWeek(today), weekOffset*7);
+      var weekDates = []; for(var wi=0; wi<7; wi++) weekDates.push(addDays(weekStart,wi));
+      var weekEnd = weekDates[6];
+      var rangeLabel = weekStart.getDate()+" "+MONTH_NAMES[weekStart.getMonth()].slice(0,3)+" – "+weekEnd.getDate()+" "+MONTH_NAMES[weekEnd.getMonth()].slice(0,3)+" "+weekEnd.getFullYear();
+      var weekPct = habits.length ? Math.round(weekDates.reduce(function(s,d){return s+dayCompletion(d);},0)/7*100) : 0;
+
+      html += '<div class="row between" style="margin-bottom:16px;"><button class="btn dark" data-action="week-prev">◀ prev</button>'
+            + '<div style="text-align:center;"><p class="mono" style="font-size:12px;color:var(--ink-soft);margin:0;">'+rangeLabel+'</p>'
+            + (weekOffset!==0 ? '<button class="btn link" data-action="week-today">jump to today</button>' : '')
+            + '</div><button class="btn dark" data-action="week-next">next ▶</button></div>';
+
+      html += '<div class="day-bars">';
+      weekDates.forEach(function(d){
+        var pct=dayCompletion(d); var isT=sameDay(d,today);
+        var h2 = Math.max(pct*100, pct>0?8:2);
+        html += '<div class="day-bar-col"><div class="day-bar" style="height:'+h2+'%;background:'+(isT?"var(--ink)":"var(--ink-soft)")+';opacity:'+(pct===0?0.25:1)+';"></div></div>';
+      });
+      html += '</div><div class="day-labels">';
+      weekDates.forEach(function(d,i){
+        var isT=sameDay(d,today);
+        html += '<div class="day-label-col"><span class="mono" style="color:'+(isT?"var(--ink)":"var(--ink-soft)")+';font-weight:'+(isT?600:400)+';">'+DAY_LABELS[i]+'</span><span class="mono" style="color:'+(isT?"var(--ink)":"var(--ink-soft)")+';">'+d.getDate()+'</span></div>';
+      });
+      html += '</div>';
+
+      html += '<div class="grid-wrap">';
+      habits.forEach(function(h,idx){
+        var complete = weekComplete(h,weekDates);
+        var streak = currentStreak(h);
+        html += '<div class="grid-row" style="background:'+(idx%2===1?"var(--stripe)":"transparent")+';"><div class="name-col serif" style="font-size:14px;color:var(--ink);">'+esc(h.name)+'</div><div class="cells-col">';
+        weekDates.forEach(function(d,i){
+          var key=toKey(d); var val=entries[key] && entries[key][h.id]; var done=isDone(h.type,val);
+          html += '<button class="cell'+(done?" done":"")+'" data-action="toggle-cell" data-date="'+key+'" data-habit="'+h.id+'">'+(done ? (h.type==="time"?"◐":"✓") : "")+'</button>';
+        });
+        html += '</div><div class="streak-col streak '+(streak>0?"on":"off")+'">×'+streak+'</div>';
+        if(complete) html += '<div class="stamp-mini">DONE</div>';
+        html += '</div>';
+      });
+      html += '<div class="week-total"><span class="mono" style="font-size:12px;color:var(--ink);">WEEK TOTAL</span><span class="mono" style="font-size:14px;font-weight:600;color:var(--ink);">'+weekPct+'%</span></div></div>';
+      html += '<p class="mono" style="font-size:10px;color:var(--ink-soft);margin-top:8px;">◐ = time logged that day. tapping a time cell here quick-logs "now" — open Today for the exact clock.</p>';
+    }
+
+    if(tab==="month"){
+      var my=monthCursor.getFullYear(), mi=monthCursor.getMonth();
+      var mlen=daysInMonth(my,mi);
+      var lead=(new Date(my,mi,1).getDay()+6)%7;
+      html += '<div class="month-nav"><button class="btn link" data-action="month-prev">◀</button><span class="title-font" style="font-size:14px;color:var(--ink);">'+MONTH_NAMES[mi]+' '+my+'</span><button class="btn link" data-action="month-next">▶</button></div>';
+      html += '<div class="month-grid" style="margin-bottom:12px;">';
+      DAY_LABELS.forEach(function(l){ html += '<div class="month-day-label">'+l+'</div>'; });
+      html += '</div><div class="month-grid">';
+      for(var b=0;b<lead;b++) html += '<div></div>';
+      for(var dnum=1;dnum<=mlen;dnum++){
+        var d = new Date(my,mi,dnum);
+        var pct = dayCompletion(d);
+        var isT = sameDay(d,today);
+        var bg = pct===0 ? "var(--stripe)" : ("rgba(22,22,22,"+(0.15+pct*0.65)+")");
+        var fg = pct>0.5 ? "var(--paper)" : "var(--ink-soft)";
+        html += '<button class="month-cell" data-action="jump-date" data-date="'+toKey(d)+'" style="background:'+bg+';border:'+(isT?"2px solid var(--ink)":"1px solid transparent")+';"><span style="color:'+fg+';">'+dnum+'</span></button>';
+      }
+      html += '</div><p class="mono" style="font-size:10px;color:var(--ink-soft);margin-top:16px;">darker square = more of the day\'s ledger closed. tap a day to open its week.</p>';
+    }
+
+    if(tab==="journal"){
+      var journalHabit = habits.find(function(h){ return h.type==="note"; });
+      var todayD = todayMid();
+      var earliest = addDays(todayD,-13);
+      Object.keys(entries).forEach(function(k){ var d=parseDateKey(k); if(d<earliest) earliest=d; });
+      var dates=[]; var cursor=todayD; var guard=0;
+      while(cursor>=earliest && guard<3650){ dates.push(new Date(cursor)); cursor=addDays(cursor,-1); guard++; }
+
+      html += '<p class="mono" style="font-size:10px;color:var(--ink-soft);margin-bottom:16px;">every day gets a page here — write now or go back and fill one in later</p>';
+      dates.forEach(function(d){
+        var dateKey = toKey(d);
+        var day = entries[dateKey] || {};
+        var notes = day._notes || {reasons:"",ideas:"",reflection:""};
+        var jv = journalHabit ? (day[journalHabit.id] || {done:false,text:""}) : null;
+        var hasContent = (notes.reasons&&notes.reasons.trim()) || (notes.ideas&&notes.ideas.trim()) || (notes.reflection&&notes.reflection.trim()) || (jv&&jv.text&&jv.text.trim());
+        var pct = habits.length ? Math.round(dayCompletion(d)*100) : null;
+        var isT = sameDay(d,today);
+        var isOpen = expandedEntry===dateKey;
+
+        html += '<div class="journal-entry'+(isOpen?" open":"")+'"><button class="journal-head" data-action="toggle-journal" data-date="'+dateKey+'">'
+              + '<span class="row gap2"><span class="mono" style="font-size:12px;color:var(--ink);">'+d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+(isT?" · today":"")+'</span>'
+              + '<span style="font-size:8px;color:'+(hasContent?"var(--ink)":"var(--line)")+';">●</span></span>'
+              + '<span class="row gap2">'+(pct!==null?'<span class="mono" style="font-size:10px;color:var(--ink-soft);">'+pct+'%</span>':'')+'<span class="mono" style="font-size:10px;color:var(--ink-soft);">'+(isOpen?"close":"open")+'</span></span></button>';
+
+        if(isOpen){
+          html += '<div class="journal-body">';
+          if(journalHabit){
+            html += '<div><button class="note-check" data-action="toggle-note" data-date="'+dateKey+'" data-habit="'+journalHabit.id+'"><span class="note-box'+(jv.done?" done":"")+'">'+(jv.done?"✓":"")+'</span><span class="note-label">'+esc(journalHabit.name)+'</span></button>'
+                  + '<input type="text" class="note-text" placeholder="optional line…" data-field="note-text" data-date="'+dateKey+'" data-habit="'+journalHabit.id+'" value="'+esc(jv.text)+'" /></div>';
+          }
+          NOTE_FIELDS.forEach(function(f){
+            html += '<div class="field" style="margin-bottom:0;"><label>'+f.label+'</label><textarea rows="2" placeholder="'+f.placeholder+'" data-field="day-note" data-date="'+dateKey+'" data-key="'+f.key+'">'+esc(notes[f.key]||"")+'</textarea></div>';
+          });
+          html += '<button class="btn link" data-action="jump-date" data-date="'+dateKey+'">open that week</button></div>';
+        }
+        html += '</div>';
+      });
+    }
+
+    html += '<p class="footer-note">entries save automatically, kept only on this device</p>';
+
+    document.getElementById("app").innerHTML = html;
+
+    if(actionHabitId){
+      // scroll target set on next click via data-habit already in DOM
+    }
+  }
+
+  // ---- events ----
+  function onClick(e){
+    var t = e.target.closest("[data-action]");
+    if(!t) return;
+    var action = t.dataset.action;
+    var today = new Date(); var todayKey = toKey(today);
+
+    if(action==="set-tab"){ tab=t.dataset.tab; render(); }
+    else if(action==="toggle-settings"){ settingsOpen=!settingsOpen; render(); }
+    else if(action==="remove-habit"){ removeHabit(t.dataset.habit); render(); }
+    else if(action==="add-habit"){ addHabit(); render(); }
+    else if(action==="set-new-habit-type"){ newHabitType=t.dataset.type; render(); }
+    else if(action==="start-edit-habit"){ editingId=t.dataset.habit; render(); var inp=document.querySelector('[data-field="edit-habit-name"]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+    else if(action==="toggle-check"){ toggleGridCell(t.dataset.date, habits.find(function(h){return h.id===t.dataset.habit;})); render(); }
+    else if(action==="toggle-cell"){ toggleGridCell(t.dataset.date, habits.find(function(h){return h.id===t.dataset.habit;})); render(); }
+    else if(action==="toggle-note"){ toggleGridCell(t.dataset.date, habits.find(function(h){return h.id===t.dataset.habit;})); render(); }
+    else if(action==="clear-time"){ setTimeValue(t.dataset.date, t.dataset.habit, ""); render(); }
+    else if(action==="week-prev"){ weekOffset--; render(); }
+    else if(action==="week-next"){ weekOffset++; render(); }
+    else if(action==="week-today"){ weekOffset=0; render(); }
+    else if(action==="month-prev"){ monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-1,1); render(); }
+    else if(action==="month-next"){ monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,1); render(); }
+    else if(action==="jump-date"){ jumpToDate(parseDateKey(t.dataset.date)); }
+    else if(action==="toggle-journal"){ expandedEntry = (expandedEntry===t.dataset.date) ? null : t.dataset.date; render(); }
+    else if(action==="scroll-habit"){
+      var card = document.getElementById("card-"+t.dataset.habit);
+      if(card){
+        if(tab!=="today"){ tab="today"; render(); card=document.getElementById("card-"+t.dataset.habit); }
+        if(card){ card.scrollIntoView({behavior:"smooth", block:"center"}); card.style.boxShadow="0 0 0 3px rgba(22,22,22,0.35)"; setTimeout(function(){ card.style.boxShadow=""; }, 1400); }
+      }
+    }
+  }
+  function onInput(e){
+    var t = e.target;
+    if(!t.dataset) return;
+    if(t.dataset.field==="new-habit-name"){ newHabitName=t.value; }
+    else if(t.dataset.field==="time-value"){ setTimeValue(t.dataset.date, t.dataset.habit, t.value); }
+    else if(t.dataset.field==="note-text"){ setNoteText(t.dataset.date, t.dataset.habit, t.value); }
+    else if(t.dataset.field==="day-note"){ setDayNote(t.dataset.date, t.dataset.key, t.value); }
+  }
+
+  function onFocusOut(e){
+    var t = e.target;
+    if(!t.dataset) return;
+    if(t.dataset.field==="edit-habit-name"){ renameHabit(t.dataset.habit, t.value); render(); }
+    else if(t.dataset.field==="time-value"){ render(); }
+  }
+
+  function onKeydown(e){
+    if(e.key!=="Enter") return;
+    var t = e.target;
+    if(!t.dataset) return;
+    if(t.dataset.field==="edit-habit-name"){ renameHabit(t.dataset.habit, t.value); render(); }
+    else if(t.dataset.field==="new-habit-name"){ addHabit(); render(); }
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    loadState();
+    var app = document.getElementById("app");
+    app.addEventListener("click", onClick);
+    app.addEventListener("input", onInput);
+    app.addEventListener("focusout", onFocusOut, true);
+    app.addEventListener("keydown", onKeydown);
+    render();
+  });
+})();
+</script>
+</body>
+</html>
